@@ -62,3 +62,5 @@ tags.temp
 
 # Blink tmp cache
 tmp_cache/
+
+**/.claude/settings.local.json

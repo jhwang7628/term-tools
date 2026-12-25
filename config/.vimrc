@@ -321,7 +321,12 @@ endif
 "let g:airline_powerline_fonts = 1
 "
 "
-set t_Co=16
+if has('termguicolors')
+  " vim needs these escape sequences defined to actually emit truecolor
+  let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+  let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+  set termguicolors
+endif
 set background=dark
 colorscheme solarized
 "
@@ -441,9 +446,11 @@ set number
 
 " Set custom key bindings for printing
 " https://howchoo.com/g/nzc1ztu4ztd/custom-key-mappings-vim
-noremap <leader>dd A // FIXME debug<Esc>
-noremap <leader>da o// FIXME debug START<Esc>
-noremap <leader>db o// FIXME debug STOP<Esc>
+noremap <leader>dd A # FIXME debug<Esc>
+noremap <leader>da o# FIXME debug START<Esc>
+noremap <leader>db o# FIXME debug STOP<Esc>
+noremap <leader>db o# FIXME debug STOP<Esc>
+noremap <leader>dc oimport code; code.interact(local=locals())<Esc>
 noremap <leader># o####################################################################################################<Esc>
 
 set tw=100
