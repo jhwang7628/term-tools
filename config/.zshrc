@@ -162,3 +162,8 @@ fi
 unset __conda_setup
 # <<< conda initialize <<<
 
+export PATH=$PATH:~/.local/bin
+
+
+# opencode
+export PATH=/Users/juiwang/.opencode/bin:$PATH
