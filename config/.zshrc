@@ -86,7 +86,7 @@ fi
 ## search paths
 export PYTHONSTARTUP=${HOME}/.pythonstartup
 export PYTHONPATH=${HOME}/opt/lib/python2.7/lib/python:$PYTHONPATH
-export PATH=${HOME}/opt/bin:/usr/local/cuda-9.2/bin:/Users/juiwang/miniconda3/bin:${PATH}
+export PATH=${HOME}/opt/bin:/usr/local/cuda-9.2/bin:${PATH}
 export CPLUS_INCLUDE_PATH=${HOME}/opt/include:${CPLUS_INCLUDE_PATH}
 export LD_LIBRARY_PATH=${HOME}/opt/lib:${HOME}/opt/eigen:/usr/local/cuda-9.2/lib64:/usr/local/lib:${LD_LIBRARY_PATH}
 export LIBRARY_PATH=${HOME}/opt/lib:/usr/local/lib:${LIBRARY_PATH}
@@ -147,23 +147,21 @@ DIRSTACKSIZE=8
 setopt autopushd pushdminus pushdsilent pushdtohome
 alias dirs='dirs -v'
 
-
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/home/ubuntu/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/home/ubuntu/miniconda3/etc/profile.d/conda.sh" ]; then
-        . "/home/ubuntu/miniconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/home/ubuntu/miniconda3/bin:$PATH"
-    fi
+# Prefer the user's Miniconda installation on both macOS and Ubuntu.
+__conda_root="$HOME/miniconda3"
+if [[ ! -d "$__conda_root" && -d /opt/anaconda ]]; then
+    __conda_root=/opt/anaconda
 fi
-unset __conda_setup
-# <<< conda initialize <<<
+if [[ -x "$__conda_root/bin/conda" ]] && __conda_setup="$("$__conda_root/bin/conda" shell.zsh hook 2>/dev/null)"; then
+    eval "$__conda_setup"
+elif [[ -r "$__conda_root/etc/profile.d/conda.sh" ]]; then
+    . "$__conda_root/etc/profile.d/conda.sh"
+elif [[ -x "$__conda_root/bin/conda" ]]; then
+    export PATH="$__conda_root/bin:$PATH"
+fi
+unset __conda_root __conda_setup
 
-export PATH="/usr/local/bin:$PATH"
+export PATH="/usr/local/bin:$PATH:$HOME/.local/bin"
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -172,7 +170,7 @@ export NVM_DIR="$HOME/.nvm"
 alias copilot='copilot --yolo --context long_context --autopilot'
 
 # opencode
-export PATH=/Users/juiwang/.opencode/bin:$PATH
+export PATH="$HOME/.opencode/bin:$PATH"
 
 # >>> scout completion >>>
 if command -v scout >/dev/null 2>&1; then

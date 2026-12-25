@@ -123,7 +123,9 @@ fi
 
 # Enables dircolors for solarized
 TERM_TOOLS=${HOME}/code/term-tools
-eval `dircolors $TERM_TOOLS/config/.dircolors`
+if command -v dircolors >/dev/null && [[ -r "$TERM_TOOLS/config/.dircolors" ]]; then
+    eval "$(dircolors "$TERM_TOOLS/config/.dircolors")"
+fi
 # $TERM_TOOLS/config/dircolors-solarized/gnome-terminal-colors-solarized/set_dark.sh
 
 # some more ls aliases
@@ -222,19 +224,21 @@ if [ -d /usr/local/jdk ]; then
     export PATH=${JAVA_HOME}/bin:${PATH}
 fi 
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/home/ubuntu/miniconda3/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/home/ubuntu/miniconda3/etc/profile.d/conda.sh" ]; then
-        . "/home/ubuntu/miniconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/home/ubuntu/miniconda3/bin:$PATH"
-    fi
+# Prefer the system Anaconda installation in macOS Bash.
+__conda_root="$HOME/miniconda3"
+if [[ $OSTYPE == darwin* && -d /opt/anaconda ]]; then
+    __conda_root=/opt/anaconda
 fi
-unset __conda_setup
-# <<< conda initialize <<<
-zsh
+if [[ -x "$__conda_root/bin/conda" ]] && __conda_setup="$("$__conda_root/bin/conda" shell.bash hook 2>/dev/null)"; then
+    eval "$__conda_setup"
+elif [[ -r "$__conda_root/etc/profile.d/conda.sh" ]]; then
+    . "$__conda_root/etc/profile.d/conda.sh"
+elif [[ -x "$__conda_root/bin/conda" ]]; then
+    export PATH="$__conda_root/bin:$PATH"
+fi
+unset __conda_root __conda_setup
+
 export PATH="/usr/local/bin:$PATH"
+if [[ $OSTYPE == linux* ]] && command -v zsh >/dev/null; then
+    zsh
+fi
