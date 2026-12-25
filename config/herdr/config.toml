@@ -1,0 +1,40 @@
+onboarding = false
+# Herdr configuration
+# Managed by user. Reload with: herdr server reload-config
+
+[theme]
+# "solarized" is the dark variant ("solarized-light" is the light one)
+name = "solarized"
+
+[keys]
+prefix = "ctrl+b"
+# tmux-style splits: prefix then % (vertical) / " (horizontal)
+split_vertical = 'prefix+%'
+split_horizontal = 'prefix+"'
+
+[remote]
+manage_ssh_config = false
+
+[ui]
+right_click_passthrough_modifier = "cmd"
+
+# [ui.sound.agents]
+# github_copilot = "off"
+
+[ui.sidebar.agents]
+rows = [
+  ["state_icon", { token = "terminal_title_stripped", bold = true, dim = false }],
+  [{ token = "workspace", bold = false, dim = true }],
+]
+
+[ui.sidebar.agents.rows_by_agent]
+opencode = [
+  ["state_icon", { token = "$session", bold = true, dim = false }],
+  [{ token = "workspace", bold = false, dim = true }],
+]
+
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "juiwang.opencode-sidecar.ask"
+description = "ask about the selection in a sidecar"

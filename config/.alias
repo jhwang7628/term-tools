@@ -3,6 +3,9 @@ alias tmux="tmux -2"
 alias tmuxa="tmux -2 attach -t"
 alias tmuxk="tmux kill-session -t"
 alias tmuxl="tmux list-session" 
+alias aip="python3 -m colligo.pluto.sdk.cli"
+alias claude="claude --model opus"
+
 
 ## applications
 alias of240='source $HOME/opt/src/OpenFOAM/OpenFOAM-2.4.0/etc/bashrc WM_NCOMPPROCS=32 foamCompiler=ThirdParty WM_COMPILER=Gcc48 WM_MPLIB=SYSTEMOPENMPI; source $HOME/opt/src/OpenFOAM/OpenFOAM-2.4.0/bin/tools/RunFunctions' 

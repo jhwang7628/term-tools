@@ -237,3 +237,4 @@ fi
 unset __conda_setup
 # <<< conda initialize <<<
 zsh
+export PATH="/usr/local/bin:$PATH"

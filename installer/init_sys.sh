@@ -1,46 +1,61 @@
 #!/bin/bash
+set -eu
 
-PWD=`pwd`
-ROOT_DIR=$PWD/..
-CONFIG_PATH=$PWD/../config
-
-sudo apt-get install zsh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-olddir=$ROOT_DIR/dotfiles_old
-files=(".alias" ".pythonstartup" ".vim" "startup.m" ".tmux.conf" ".vimrc" ".bashrc" ".gitignore_global" ".zshrc")
-
-. ./install_vim_plugins.sh
-
-if [ ! -d $olddir ]; then
-    echo "Creating $olddir for backup of any existing dotfiles in $HOME"
-    mkdir $olddir
-    echo "...done"
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --terminals-only ) ]]; then
+    echo "Usage: $0 [--terminals-only]" >&2
+    exit 2
 fi
 
-echo "Moving any existing dotfiles for $HOME to $olddir"
-for file in "${files[@]}"; do
-    if [ -f "$HOME/$file" ] || [ -d "$HOME/$file" ]; then
-        mv "$HOME/$file" "$olddir"
+: "${HOME:?Set HOME before installing dotfiles}"
+ROOT_DIR=$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+backup_dir=
+
+# Keep one backup tree per run, using the same relative paths as config/.
+link_config() {
+    local src="$ROOT_DIR/config/$1" dest="$2"
+    if [[ ! -e "$src" ]]; then
+        echo "Missing config: $src" >&2
+        exit 1
     fi
-    echo "Creating symlink to $file in home directory."
-    ln -sf "$CONFIG_PATH/$file" "$HOME/$file"
+    # The file or its parent directory may already point into the repo.
+    if [[ "$dest" -ef "$src" ]]; then
+        return 0
+    fi
+
+    mkdir -p "$(dirname "$dest")"
+    if [[ -e "$dest" || -L "$dest" ]]; then
+        if [[ -z "$backup_dir" ]]; then
+            mkdir -p "$ROOT_DIR/dotfiles_old"
+            backup_dir=$(mktemp -d "$ROOT_DIR/dotfiles_old/$(date +%Y%m%d-%H%M%S).XXXXXX")
+            echo "Backing up existing configs to $backup_dir"
+        fi
+        mkdir -p "$(dirname "$backup_dir/$1")"
+        mv "$dest" "$backup_dir/$1"
+    fi
+
+    echo "Linking $dest -> $src"
+    ln -s "$src" "$dest"
+}
+
+# cmux also reads Ghostty's theme and font settings. Keep application state local.
+link_config cmux/cmux.json "$HOME/.config/cmux/cmux.json"
+link_config ghostty/config "$config_home/ghostty/config"
+link_config herdr/config.toml "$config_home/herdr/config.toml"
+
+if [[ ${1:-} == --terminals-only ]]; then
+    exit 0
+fi
+
+for file in .alias .pythonstartup .vim startup.m .tmux.conf .vimrc .bashrc .gitignore_global .zshrc; do
+    link_config "$file" "$HOME/$file"
 done
 
-echo "Backup old vim directory to $olddir"
-if [ -d $olddir/.vim ]; then
-    rm -rf $olddir/.vim
+# Leave an existing mpv directory in place.
+if [[ ! -e "$HOME/.config/mpv" ]]; then
+    link_config mpv "$HOME/.config/mpv"
 fi
-mv $HOME/.vim $olddir/
-echo "Creating symlink for vim directory at $HOME"
 
-ln -sf $CONFIG_PATH/.vim $HOME/.vim
-ln -s ${CONFIG_PATH}/mpv ${HOME}/.config/
-
-## TODO need to use non sudo
-# sudo apt-get install mercurial meld
-# sudo apt-get install libevent-dev libncurses-dev pkg-config
-
-
-git config --global user.name "Jui-Hsien Wang"
-git config --global user.email "juiwang.cs@gmail.com"
+if [[ ! -f "$HOME/.vim/bundle/Vundle.vim/autoload/vundle.vim" ]]; then
+    . "$ROOT_DIR/installer/install_vim_plugins.sh"
+fi

@@ -1,4 +1,5 @@
 # Path to your oh-my-zsh installation.
+DISABLE_MAGIC_FUNCTIONS=true
 export ZSH=${HOME}/.oh-my-zsh
 
 # check if remote session is active
@@ -85,7 +86,7 @@ fi
 ## search paths
 export PYTHONSTARTUP=${HOME}/.pythonstartup
 export PYTHONPATH=${HOME}/opt/lib/python2.7/lib/python:$PYTHONPATH
-export PATH=${HOME}/opt/bin:/usr/local/cuda-9.2/bin:${PATH}
+export PATH=${HOME}/opt/bin:/usr/local/cuda-9.2/bin:/Users/juiwang/miniconda3/bin:${PATH}
 export CPLUS_INCLUDE_PATH=${HOME}/opt/include:${CPLUS_INCLUDE_PATH}
 export LD_LIBRARY_PATH=${HOME}/opt/lib:${HOME}/opt/eigen:/usr/local/cuda-9.2/lib64:/usr/local/lib:${LD_LIBRARY_PATH}
 export LIBRARY_PATH=${HOME}/opt/lib:/usr/local/lib:${LIBRARY_PATH}
@@ -162,8 +163,25 @@ fi
 unset __conda_setup
 # <<< conda initialize <<<
 
-export PATH=$PATH:~/.local/bin
+export PATH="/usr/local/bin:$PATH"
 
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+alias copilot='copilot --yolo --context long_context --autopilot'
 
 # opencode
 export PATH=/Users/juiwang/.opencode/bin:$PATH
+
+# >>> scout completion >>>
+if command -v scout >/dev/null 2>&1; then
+  autoload -Uz compinit
+  if (( ! $+functions[compdef] )); then
+    compinit
+  fi
+  if (( $+functions[compdef] )); then
+    eval "$(scout generate-shell-completion zsh)"
+  fi
+fi
+# <<< scout completion <<<
